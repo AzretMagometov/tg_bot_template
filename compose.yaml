@@ -17,12 +17,6 @@ services:
         condition: service_healthy
     networks:
       - app_network
-    healthcheck:
-      test: [ "CMD-SHELL", "curl --fail http://localhost:8443 || exit 1" ]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 10s
     # Uncomment to expose webhook port
     # ports:
     #   - "8443:8443"
@@ -88,7 +82,7 @@ services:
     ports:
       - "${DB_PORT}:5432"
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "postgres", "-p", "5432"]
+      test: ["CMD", "pg_isready", "-h", "localhost", "-p", "5432"]
       interval: 10s
       timeout: 5s
       retries: 5

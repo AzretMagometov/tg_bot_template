@@ -16,13 +16,12 @@ async def add_user(
 ) -> None:
     """Add a new user to the database."""
     user_id: int = user.id
-    username: str | None = user.username
-    language_code: str | None = user.language_code
+    name: str = user.username or user.first_name or ""
     is_premium: bool = user.is_premium or False
 
     new_user = UserModel(
         id=user_id,
-        name=username,
+        name=name,
         is_premium=is_premium
     )
 

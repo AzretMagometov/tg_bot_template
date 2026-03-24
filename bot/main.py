@@ -26,7 +26,6 @@ async def on_shutdown() -> None:
     logger.info("bot stopping...")
 
     await dp.storage.close()
-    await dp.fsm.storage.close()
 
     await bot.delete_webhook()
     await bot.session.close()

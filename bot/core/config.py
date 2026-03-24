@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import URL
+from sqlalchemy.engine import URL
 
 
 class EnvBaseSettings(BaseSettings):
@@ -18,7 +18,7 @@ class CacheSettings(EnvBaseSettings):
     @property
     def redis_url(self) -> str:
         if self.REDIS_PASS:
-            return f"redis://{self.REDIS_PASS}@{self.REDIS_HOST}:{self.REDIS_PORT}/0"
+            return f"redis://:{self.REDIS_PASS}@{self.REDIS_HOST}:{self.REDIS_PORT}/0"
         return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}/0"
 
 
@@ -30,26 +30,34 @@ class DatabaseSettings(EnvBaseSettings):
     DB_NAME: str = "postgres"
 
     @property
-    def database_url(self) -> URL | str:
-        if self.DB_PASS:
-            return f"postgresql+asyncpg://{self.DB_USER}:{self.DB_PASS}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
-        return f"postgresql+asyncpg://{self.DB_USER}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+    def database_url(self) -> URL:
+        return URL.create(
+            drivername="postgresql+asyncpg",
+            username=self.DB_USER,
+            password=self.DB_PASS,
+            host=self.DB_HOST,
+            port=self.DB_PORT,
+            database=self.DB_NAME,
+        )
 
 
 class ProxySettings(EnvBaseSettings):
-    PROXY_HOST: str
-    PROXY_PORT: int
-    PROXY_LOGIN: str
-    PROXY_PASSWORD: str
+    PROXY_HOST: str | None = None
+    PROXY_PORT: int | None = None
+    PROXY_LOGIN: str | None = None
+    PROXY_PASSWORD: str | None = None
 
     @property
-    def proxy(self) -> str:
+    def proxy(self) -> str | None:
+        if not all([self.PROXY_HOST, self.PROXY_PORT, self.PROXY_LOGIN, self.PROXY_PASSWORD]):
+            return None
         return f'http://{self.PROXY_LOGIN}:{self.PROXY_PASSWORD}@{self.PROXY_HOST}:{self.PROXY_PORT}'
 
 
 class Settings(BotSettings, CacheSettings, DatabaseSettings, ProxySettings):
     DEBUG: bool = True
     RATE_LIMIT: int | float = 0.5
+    LOG_FILE_PATH: str = "logs/bot.log"
 
 
 settings = Settings()

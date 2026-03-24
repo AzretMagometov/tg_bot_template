@@ -23,7 +23,7 @@ class DummyState(StatesGroup):
 
 @router.message(F.text, default_state)
 @router.message(F.text, DummyState.end_state)
-async def on_text_message(message: Message, state: FSMContext) -> None:
+async def on_default_or_end(message: Message, state: FSMContext) -> None:
     await state.set_state(DummyState.start_state)
     _state = await state.get_state()
 
@@ -31,7 +31,7 @@ async def on_text_message(message: Message, state: FSMContext) -> None:
 
 
 @router.message(F.text, DummyState.start_state)
-async def on_text_message(message: Message, state: FSMContext) -> None:
+async def on_start_state(message: Message, state: FSMContext) -> None:
     await state.set_state(DummyState.outer_group.inner_state_1)
     _state = await state.get_state()
 
@@ -39,7 +39,7 @@ async def on_text_message(message: Message, state: FSMContext) -> None:
 
 
 @router.message(F.text, DummyState.outer_group.inner_state_1)
-async def on_text_message(message: Message, state: FSMContext) -> None:
+async def on_inner_state_1(message: Message, state: FSMContext) -> None:
     await state.set_state(DummyState.outer_group.inner_state_2)
     _state = await state.get_state()
 
@@ -47,7 +47,7 @@ async def on_text_message(message: Message, state: FSMContext) -> None:
 
 
 @router.message(F.text, DummyState.outer_group.inner_state_2)
-async def on_text_message(message: Message, state: FSMContext) -> None:
+async def on_inner_state_2(message: Message, state: FSMContext) -> None:
     await state.set_state(DummyState.end_state)
     _state = await state.get_state()
 

@@ -36,7 +36,7 @@ class AuthMiddleware(BaseMiddleware):
         if await user_exists(session, user.id):
             return await handler(event, data)
 
-        logger.info(f"new user registration | user_id: {user.id} | message: {message.text}")
+        logger.info("new user registration | user_id: %s | message: %s", user.id, message.text)
 
         await add_user(session=session, user=user)
 
