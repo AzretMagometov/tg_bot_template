@@ -1,6 +1,6 @@
 # Используем аргумент для версии Python, по умолчанию 3.12.4
-ARG PYTHON_VERSION=3.12.4
-FROM python:${PYTHON_VERSION}-slim as base
+ARG PYTHON_VERSION=3.12
+FROM python:${PYTHON_VERSION}-slim AS base
 
 # Устанавливаем переменные окружения
 ENV PYTHONDONTWRITEBYTECODE=1

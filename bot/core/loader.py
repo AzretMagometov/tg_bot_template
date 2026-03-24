@@ -7,7 +7,7 @@ from redis.asyncio import Redis, ConnectionPool
 
 from bot.core.config import settings
 
-bot = Bot(token=settings.BOT_TOKEN, efault=DefaultBotProperties(parse_mode=ParseMode.HTML))
+bot = Bot(token=settings.BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 
 redis = Redis(
     connection_pool=ConnectionPool(
